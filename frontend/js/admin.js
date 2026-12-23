@@ -2,10 +2,20 @@
 // POLAR SCIENCE PORTAL - ADMIN DASHBOARD
 // ==========================================
 
-document.addEventListener("DOMContentLoaded", () => {
-
-    loadAdminDashboard();
-
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        const user = await currentUser();
+        if (!user || !user.is_staff) {
+            alert("Staff sign-in is required.");
+            window.location.replace("login.html");
+            return;
+        }
+        document.getElementById("admin-logout").addEventListener("click", async () => {
+            try { await logoutUser(); window.location.replace("login.html"); }
+            catch { alert("Could not confirm sign-out. Please try again."); }
+        });
+        loadAdminDashboard();
+    } catch { alert("Could not connect to the backend."); }
 });
 
 

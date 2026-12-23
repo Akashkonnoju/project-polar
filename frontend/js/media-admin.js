@@ -1,4 +1,4 @@
-\document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", () => {
 
     const quickActions = document.querySelectorAll(".quick-action");
 
@@ -312,10 +312,7 @@ async function submitMedia(event) {
             {
                 method: "POST",
 
-                headers: {
-                    "Content-Type":
-                        "application/json"
-                },
+                headers: authHeaders(),
 
                 body:
                     JSON.stringify(mediaData)

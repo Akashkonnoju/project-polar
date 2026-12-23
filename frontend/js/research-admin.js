@@ -179,9 +179,7 @@ async function submitResearch(event) {
             `${API_BASE_URL}/research/`,
             {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: authHeaders(),
                 body: JSON.stringify(researchData)
             }
         );

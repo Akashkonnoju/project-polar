@@ -1,8 +1,11 @@
-from django.db import models
+from django.db import models, transaction
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from rest_framework import status, viewsets
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.authtoken.models import Token
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.response import Response
 
 from .models import (
@@ -19,6 +22,7 @@ from .serializers import (
 class UserProfileViewSet(viewsets.ModelViewSet):
     queryset = UserProfile.objects.all()
     serializer_class = UserProfileSerializer
+    permission_classes = [IsAdminUser]
 
 
 class KnowledgeViewSet(viewsets.ModelViewSet):
@@ -149,7 +153,14 @@ def search(request):
     })
 
 
+class AuthRateThrottle(AnonRateThrottle):
+    scope = "auth"
+
+
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
 def register(request):
     serializer = RegisterSerializer(data=request.data)
     if serializer.is_valid():
@@ -162,14 +173,25 @@ def register(request):
 
 
 @api_view(['POST'])
+@authentication_classes([])
+@permission_classes([AllowAny])
+@throttle_classes([AuthRateThrottle])
 def login(request):
     username = request.data.get('username')
     password = request.data.get('password')
+    if not isinstance(username, str) or not isinstance(password, str):
+        return Response({'message': 'Username and password are required'}, status=status.HTTP_400_BAD_REQUEST)
     user = authenticate(username=username, password=password)
     if user is not None:
+        # Rotate the single token on each login; other sessions must sign in again.
+        with transaction.atomic():
+            locked_user = User.objects.select_for_update().get(pk=user.pk)
+            Token.objects.filter(user=locked_user).delete()
+            token = Token.objects.create(user=locked_user)
         return Response({
             'message': 'Login successful',
-            'user': {'id': user.id, 'username': user.username, 'email': user.email}
+            'token': token.key,
+            'user': {'id': user.id, 'username': user.username, 'email': user.email, 'is_staff': user.is_staff}
         })
     return Response({'message': 'Invalid username or password'},
                     status=status.HTTP_401_UNAUTHORIZED)
@@ -179,3 +201,17 @@ def login(request):
 def dataset_points(request, dataset_id):
     points = DatasetPoint.objects.filter(dataset_id=dataset_id)
     return Response(DatasetPointSerializer(points, many=True).data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def me(request):
+    return Response({'id': request.user.id, 'username': request.user.username,
+                     'is_staff': request.user.is_staff})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def logout(request):
+    request.auth.delete()
+    return Response(status=status.HTTP_204_NO_CONTENT)

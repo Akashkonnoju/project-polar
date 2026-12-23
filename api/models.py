@@ -3,6 +3,8 @@ from django.contrib.auth.models import User
 
 
 class UserProfile(models.Model):
+    # Match existing migration 0001; do not alter existing primary keys.
+    id = models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')
     ROLE_CHOICES = [('user', 'User'), ('admin', 'Admin')]
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     name = models.CharField(max_length=150)
@@ -11,6 +13,8 @@ class UserProfile(models.Model):
 
 
 class Knowledge(models.Model):
+    # Match existing migration 0001; do not alter existing primary keys.
+    id = models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')
     title = models.CharField(max_length=255)
     description = models.TextField()
     category = models.CharField(max_length=100)
@@ -24,6 +28,8 @@ class Knowledge(models.Model):
 
 
 class Research(models.Model):
+    # Match existing migration 0001; do not alter existing primary keys.
+    id = models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')
     title = models.CharField(max_length=255)
     authors = models.TextField()
     abstract = models.TextField()
@@ -37,6 +43,8 @@ class Research(models.Model):
 
 
 class Media(models.Model):
+    # Match existing migration 0001; do not alter existing primary keys.
+    id = models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')
     MEDIA_TYPE_CHOICES = [('image', 'Image'), ('video', 'Video'), ('audio', 'Audio')]
     title = models.CharField(max_length=255)
     description = models.TextField()
@@ -50,6 +58,8 @@ class Media(models.Model):
 
 
 class PolarLocation(models.Model):
+    # Match existing migration 0001; do not alter existing primary keys.
+    id = models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')
     name = models.CharField(max_length=255)
     latitude = models.DecimalField(max_digits=9, decimal_places=6)
     longitude = models.DecimalField(max_digits=9, decimal_places=6)

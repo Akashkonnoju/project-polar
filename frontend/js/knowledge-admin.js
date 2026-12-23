@@ -337,9 +337,7 @@ async function submitKnowledge(event) {
             {
                 method: "POST",
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: authHeaders(),
 
                 body: JSON.stringify(data)
             }

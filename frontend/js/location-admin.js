@@ -286,10 +286,7 @@ async function submitLocation(event) {
             {
                 method: "POST",
 
-                headers: {
-                    "Content-Type":
-                        "application/json"
-                },
+                headers: authHeaders(),
 
                 body:
                     JSON.stringify(locationData)

@@ -3,7 +3,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     UserProfileViewSet, KnowledgeViewSet, ResearchViewSet, MediaViewSet,
     PolarLocationViewSet, ScienceTopicViewSet, DatasetViewSet, ResourceViewSet,
-    search, register, login, dataset_points,
+    search, register, login, dataset_points, me, logout,
 )
 
 router = DefaultRouter()
@@ -22,4 +22,6 @@ urlpatterns = [
     path('search/', search, name='search'),
     path('register/', register, name='register'),
     path('login/', login, name='login'),
+    path('me/', me, name='me'),
+    path('logout/', logout, name='logout'),
 ]

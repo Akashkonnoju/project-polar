@@ -1,5 +1,5 @@
-# Compatible dependency ranges; install on Python 3.12+.
-Django>=6.0,<6.1
-djangorestframework>=3.16,<4
-django-cors-headers>=4.9,<5
-python-dotenv>=1.0,<2
+# Versions tested with Python 3.12 and the local SQLite demo.
+Django==6.0.11
+djangorestframework==3.18.3
+django-cors-headers==4.9.0
+python-dotenv==1.2.4

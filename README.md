@@ -57,8 +57,14 @@ Generate a fresh Django secret for your local environment; an empty key uses a t
 
 ### Security limits
 
-This branch removes hardcoded settings from the current source and allows only explicit local CORS origins by default. It intentionally blocks production startup pending actual API authorization, authentication and deployment hardening. Keep development servers bound to loopback. Configuration changes alone cannot protect any exposed credentials in previous commits; rotate those credentials before use. Frontend, models and API behavior have been preserved.
+This branch removes hardcoded settings from the current source and allows only explicit local CORS origins by default. It intentionally blocks production startup pending actual API authorization, authentication and deployment hardening. Keep development servers bound to loopback. Configuration changes alone cannot protect any exposed credentials in previous commits; rotate those credentials before use. The frontend design and domain data models are preserved. The demonstration now uses expiring staff-authorized tokens: public content is readable, content mutations and user profiles require staff, and self-service password recovery remains unavailable.
+
+### Authentication demo
+
+After migrations, create a local staff account with `python manage.py createsuperuser`. Staff login opens the admin dashboard; students can register and read public material but cannot write content or inspect user profiles. Sign out revokes the session token. Tokens expire after eight hours and a new login revokes the previous token. The remember option saves only the username. For a local forgotten password use Django's `python manage.py changepassword USERNAME`; no insecure username-only reset is provided.
+
+`python manage.py test api` runs the backend API tests. Keep existing production restrictions until an independent security review (including browser rendering, external content, HTTPS, rate limiting at the edge, and account recovery) is complete.
 
 ## Project status
 
-Academic/hackathon prototype. Setup and end-to-end tests have not been run as part of this documentation update. Production deployment requires configuration hardening, environment-based secrets, authorization review, dependency pinning, and testing. Do not use real credentials or personal data in the prototype.
+Academic/hackathon prototype. Django system checks, migration consistency, SQLite migrations, seed commands and 10 backend API tests passed. All standalone JavaScript files pass syntax checks. Full browser testing, the existing MySQL installation, and production deployment remain unverified. Production deployment requires configuration hardening, environment-based secrets, authorization review, dependency pinning, and testing. Do not use real credentials or personal data in the prototype.

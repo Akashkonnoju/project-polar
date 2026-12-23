@@ -242,7 +242,7 @@ const FALLBACK_RESEARCH = [
         image: MEDIA_IMAGES.fieldTeam,
         source_url:
             "https://nsidc.org/sea-ice-today/analyses/arctic-zigs-antarctic-zags"
-    }
+    },
     {
         id: "fallback-11",
         title: "Sensing the Poles' Hidden Heat",
