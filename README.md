@@ -29,18 +29,35 @@ The API includes resources for knowledge, research, media, locations, topics, da
 - `backend/`: Django project configuration.
 - `manage.py`: Django command-line entry point.
 
-## Local development
+## Local development (improvement branch)
 
-The repository currently has no pinned dependency file. Create an isolated Python environment and install compatible versions of Django, Django REST Framework, django-cors-headers and a MySQL driver (such as mysqlclient). Configure a local MySQL database and the Django settings for your environment before starting.
+Use Python 3.12 or newer. From the repository root:
 
-```bash
-python manage.py migrate
-python manage.py runserver
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-Serve the `frontend/` directory with a local static web server and open its `index.html`. The frontend expects a local API at port 8000. The API is mounted at `/api/`.
+In a second terminal:
 
-The project includes optional development seed commands `seed_locations` and `seed_polar_portal`. Review them before running.
+```powershell
+python -m http.server 5501 --bind 127.0.0.1 --directory frontend
+```
+
+Open http://127.0.0.1:5501/ and keep both terminals running. Optional seed commands: `seed_locations` and `seed_polar_portal`; review them before use.
+
+### Database options
+
+The example environment chooses a new local SQLite database for an easy demo. It does **not** import existing MySQL data. To keep using an existing MySQL installation, install `requirements-mysql.txt`, set `DB_ENGINE=mysql` and fill in the existing database connection in your private `.env`. Use a non-root local database account and back up your database before migrations.
+
+Generate a fresh Django secret for your local environment; an empty key uses a temporary development-only key, which may reset local sessions on restart. Never commit the .env file.
+
+### Security limits
+
+This branch removes hardcoded settings from the current source and allows only explicit local CORS origins by default. It intentionally blocks production startup pending actual API authorization, authentication and deployment hardening. Keep development servers bound to loopback. Configuration changes alone cannot protect any exposed credentials in previous commits; rotate those credentials before use. Frontend, models and API behavior have been preserved.
 
 ## Project status
 
